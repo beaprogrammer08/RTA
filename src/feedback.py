@@ -75,9 +75,22 @@ def submit_feedback(
             with urllib.request.urlopen(req, timeout=15) as resp:
                 status = resp.getcode()
         except urllib.error.HTTPError as exc:
-            return 2, {"error": f"n8n webhook error: HTTP {exc.code}"}
+            detail = ""
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:300]
+            except Exception:
+                detail = ""
+            msg = f"n8n webhook error: HTTP {exc.code}"
+            if detail:
+                msg += f" - {detail}"
+            return 2, {"error": msg}
         except Exception as exc:  # noqa: BLE001
-            return 2, {"error": f"n8n webhook failed: {type(exc).__name__}"}
+            entry = {"at": _utc_now(), "source": "n8n-failed", **payload, "error": str(exc)}
+            try:
+                record_feedback_local(logs_dir, entry)
+            except OSError:
+                pass
+            return 2, {"error": f"n8n webhook failed: {type(exc).__name__}: {exc}"}
         entry = {"at": _utc_now(), "source": "n8n", "webhook_status": status, **payload}
         try:
             record_feedback_local(logs_dir, entry)
