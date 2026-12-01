@@ -1,0 +1,2 @@
+# Runtime uses only the Python standard library.
+# Optional local extras are listed in pyproject.toml.

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Review-to-Action</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">R→A</span>
+        <span class="brand-copy">
+          <strong>Review-to-Action</strong>
+          <small>Weekly pulse + fee explainer</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span id="mode-badge" class="badge">Loading</span>
+        <button id="refresh-button" class="button button-ghost" type="button">Refresh</button>
+        <button id="demo-button" class="button button-primary" type="button">Load demo</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Milestone 5 · local demo</p>
+          <h1>Turn public fee confusion into grounded support content.</h1>
+          <p class="hero-copy">
+            This local dashboard shows the current pipeline state, the detected fee issue,
+            official sources, the generated pulse and fee explainer, and the approval gate.
+            Approving creates local draft/doc artifacts only; nothing is auto-sent.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#retrieval">View retrieval</a>
+            <a class="button button-ghost" href="#pipeline">Pipeline status</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <span class="hero-card-label">Grounding rule</span>
+          <strong id="grounding-value">—</strong>
+          <p id="grounding-copy">Checking the vector store and official sources…</p>
+          <div class="meter"><span id="grounding-meter"></span></div>
+        </div>
+      </section>
+
+      <div id="banner" class="banner hidden" role="status"></div>
+
+      <section id="metrics" class="metrics" aria-label="Key metrics"></section>
+
+      <section class="split">
+        <article class="panel" id="insights">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Insights</p>
+              <h2>What customers are saying</h2>
+            </div>
+            <span id="insights-window" class="muted"></span>
+          </header>
+          <div id="insights-body" class="panel-body"></div>
+        </article>
+
+        <article class="panel" id="retrieval">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Retrieval</p>
+              <h2>Grounded official context</h2>
+            </div>
+            <span id="retrieval-status" class="badge">Not run</span>
+          </header>
+          <div id="retrieval-body" class="panel-body"></div>
+        </article>
+      </section>
+
+      <section class="panel" id="approval">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">Approval</p>
+            <h2>Human approval gate</h2>
+          </div>
+          <span id="approval-status" class="badge">Waiting</span>
+        </header>
+        <div id="approval-body" class="panel-body">
+          <div class="empty">Generate the pulse and explainer to unlock approval.</div>
+        </div>
+      </section>
+
+      <section class="panel" id="pipeline">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">Pipeline</p>
+            <h2>Stage status</h2>
+          </div>
+          <span class="muted">Run stages individually or load the demo corpus.</span>
+        </header>
+        <div id="stages" class="stage-list"></div>
+      </section>
+
+      <section class="split">
+        <article class="panel">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Artifacts</p>
+              <h2>Files on disk</h2>
+            </div>
+          </header>
+          <div id="artifacts" class="artifact-list"></div>
+        </article>
+
+        <article class="panel" id="generation">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Generation</p>
+              <h2>Pulse + fee explainer</h2>
+            </div>
+            <span id="generation-status" class="badge">Not run</span>
+          </header>
+          <div id="generation-body" class="panel-body">
+            <div class="empty">
+              Generation has not run. Load the demo or run the generate stage.
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Local-only demo · no crawling · explicit sources only</span>
+      <span id="root-path"></span>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
