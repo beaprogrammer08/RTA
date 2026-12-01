@@ -87,6 +87,16 @@
         </div>
       </section>
 
+      <section class="panel">
+        <header class="panel-header">
+          <div>
+            <p class="eyebrow">Artifacts</p>
+            <h2>Files on disk</h2>
+          </div>
+        </header>
+        <div id="artifacts" class="artifact-list"></div>
+      </section>
+
       <section class="panel" id="pipeline">
         <header class="panel-header">
           <div>
@@ -99,14 +109,34 @@
       </section>
 
       <section class="split">
-        <article class="panel">
+        <article class="panel" id="feedback">
           <header class="panel-header">
             <div>
-              <p class="eyebrow">Artifacts</p>
-              <h2>Files on disk</h2>
+              <p class="eyebrow">Feedback</p>
+              <h2>Tell us what to improve</h2>
             </div>
+            <span class="muted">Saved locally or sent to n8n</span>
           </header>
-          <div id="artifacts" class="artifact-list"></div>
+          <div class="panel-body">
+            <form id="feedback-form" class="feedback-form">
+              <label class="field">
+                <span>Name (optional)</span>
+                <input id="feedback-name" name="name" type="text" maxlength="160" autocomplete="name" />
+              </label>
+              <label class="field">
+                <span>Email (optional)</span>
+                <input id="feedback-email" name="email" type="email" maxlength="320" autocomplete="email" />
+              </label>
+              <label class="field">
+                <span>Feedback</span>
+                <textarea id="feedback-message" name="message" rows="5" maxlength="5000" required placeholder="What worked? What was confusing?"></textarea>
+              </label>
+              <div class="feedback-actions">
+                <button id="feedback-submit" class="button button-primary" type="submit">Send feedback</button>
+                <span id="feedback-note" class="muted">No secrets stored in browser.</span>
+              </div>
+            </form>
+          </div>
         </article>
 
         <article class="panel" id="generation">

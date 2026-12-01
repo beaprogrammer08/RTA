@@ -29,6 +29,7 @@ from .scrape import (
     scrape_urls,
 )
 from .store_vector_db import run_store
+from .feedback import submit_feedback
 from .workflow import approval_state, submit_approval
 
 DEFAULT_HOST = "127.0.0.1"
@@ -925,42 +926,53 @@ class AppRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         path = urlsplit(self.path).path
-        if path not in {"/api/run", "/api/demo", "/api/approve"}:
+        if path not in {"/api/run", "/api/demo", "/api/approve", "/api/feedback"}:
             self._send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
+            return
+
+        length_header = self.headers.get("Content-Length", "0")
+        try:
+            length = int(length_header)
+        except ValueError:
+            self._send_json({"error": "invalid content length"}, HTTPStatus.BAD_REQUEST)
+            return
+        if length > MAX_REQUEST_BYTES:
+            self._send_json({"error": "request too large"}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            return
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8") or "{}")
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json({"error": "invalid JSON body"}, HTTPStatus.BAD_REQUEST)
+            return
+        if not isinstance(body, dict):
+            self._send_json({"error": "body must be a JSON object"}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if path == "/api/feedback":
+            code, payload = submit_feedback(
+                self.app.config.paths.logs,
+                str(body.get("message") or ""),
+                email=str(body.get("email") or ""),
+                name=str(body.get("name") or ""),
+                page=str(body.get("page") or "/"),
+            )
+            self._send_json(payload, HTTPStatus.OK if code == 0 else HTTPStatus.BAD_REQUEST)
             return
 
         stage = "demo"
         decision: Any = None
-        if path in {"/api/run", "/api/approve"}:
-            length_header = self.headers.get("Content-Length", "0")
-            try:
-                length = int(length_header)
-            except ValueError:
-                self._send_json({"error": "invalid content length"}, HTTPStatus.BAD_REQUEST)
+        if path == "/api/run":
+            stage = str(body.get("stage") or "").strip()
+            if stage not in SUPPORTED_STAGES:
+                self._send_json(
+                    {"error": f"stage must be one of: {', '.join(sorted(SUPPORTED_STAGES))}"},
+                    HTTPStatus.BAD_REQUEST,
+                )
                 return
-            if length > MAX_REQUEST_BYTES:
-                self._send_json({"error": "request too large"}, HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
-                return
-            raw = self.rfile.read(length) if length else b"{}"
-            try:
-                body = json.loads(raw.decode("utf-8") or "{}")
-            except (UnicodeDecodeError, json.JSONDecodeError):
-                self._send_json({"error": "invalid JSON body"}, HTTPStatus.BAD_REQUEST)
-                return
-            if not isinstance(body, dict):
-                self._send_json({"error": "body must be a JSON object"}, HTTPStatus.BAD_REQUEST)
-                return
-            if path == "/api/run":
-                stage = str(body.get("stage") or "").strip()
-                if stage not in SUPPORTED_STAGES:
-                    self._send_json(
-                        {"error": f"stage must be one of: {', '.join(sorted(SUPPORTED_STAGES))}"},
-                        HTTPStatus.BAD_REQUEST,
-                    )
-                    return
-            else:
-                stage = "approve"
-                decision = body.get("decision")
+        elif path == "/api/approve":
+            stage = "approve"
+            decision = body.get("decision")
 
         with self.app.lock:
             try:

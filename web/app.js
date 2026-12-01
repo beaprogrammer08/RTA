@@ -60,6 +60,12 @@ const els = {
   artifacts: document.getElementById("artifacts"),
   rootPath: document.getElementById("root-path"),
   toast: document.getElementById("toast"),
+  feedbackForm: document.getElementById("feedback-form"),
+  feedbackName: document.getElementById("feedback-name"),
+  feedbackEmail: document.getElementById("feedback-email"),
+  feedbackMessage: document.getElementById("feedback-message"),
+  feedbackSubmit: document.getElementById("feedback-submit"),
+  feedbackNote: document.getElementById("feedback-note"),
 };
 
 function escapeHtml(value) {
@@ -212,6 +218,9 @@ function setBusy(busy, label = "") {
       button.textContent = "Working…";
     }
   });
+  if (els.feedbackSubmit) {
+    els.feedbackSubmit.disabled = busy;
+  }
 }
 
 async function request(path, options = {}) {
@@ -857,6 +866,37 @@ async function loadDemo() {
   }
 }
 
+async function submitFeedback(event) {
+  event.preventDefault();
+  if (state.busy) return;
+  const message = els.feedbackMessage.value.trim();
+  if (!message) return;
+  setBusy(true, "feedback");
+  els.feedbackSubmit.textContent = "Sending…";
+  els.feedbackNote.textContent = "Sending feedback…";
+  try {
+    const payload = await request("/api/feedback", {
+      method: "POST",
+      body: JSON.stringify({
+        name: els.feedbackName.value.trim(),
+        email: els.feedbackEmail.value.trim(),
+        message,
+        page: window.location.pathname,
+      }),
+    });
+    els.feedbackForm.reset();
+    els.feedbackNote.textContent =
+      payload.source === "n8n" ? "Sent to n8n webhook." : "Saved locally.";
+    toast("Feedback submitted");
+  } catch (error) {
+    els.feedbackNote.textContent = `Failed: ${error.message}`;
+    toast(`Feedback failed: ${error.message}`, true);
+  } finally {
+    els.feedbackSubmit.textContent = "Send feedback";
+    setBusy(false);
+  }
+}
+
 els.refresh.addEventListener("click", () => refresh());
 els.demo.addEventListener("click", loadDemo);
 els.stages.addEventListener("click", (event) => {
@@ -871,6 +911,9 @@ els.approvalBody.addEventListener("click", (event) => {
     submitDecision(button.dataset.decision);
   }
 });
+if (els.feedbackForm) {
+  els.feedbackForm.addEventListener("submit", submitFeedback);
+}
 
 refresh();
 window.setInterval(() => {
