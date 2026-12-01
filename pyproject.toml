@@ -7,7 +7,7 @@ name = "review-to-action"
 version = "0.1.0"
 description = "Weekly Product Pulse + Fee Explainer workflow"
 readme = "PRD.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
   "pandas>=2.0",
   "requests>=2.31",
